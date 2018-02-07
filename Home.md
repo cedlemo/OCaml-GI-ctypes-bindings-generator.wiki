@@ -259,4 +259,107 @@ implemented as `Namespace.My_container.my_method`. Here is two examples:
 * [g_date_get_sunday_week_in_year](https://developer.gnome.org/glib/unstable/glib-Date-and-Time-Functions.html#g-date-get-sunday-week-of-year): will be implemented as `GLib.Core.get_sunday_week_of_year`
 * [g_checksum_get_string](https://developer.gnome.org/glib/stable/glib-Data-Checksums.html#g-checksum-get-string): will be implemented as `GLib.Checksum.get_string`.
 
-The former are generally represented as 
+The former are generally represented as `Base_info.Function` when the `Loader` iterate throught the toplevel `Base_info`. The later are found with the `get_method` and `get_n_methods` of entity like `Structure_info` or `Object_info`. The way the bindings are generated for each is the same, it is just when they are created that is different.
+
+###### Implementing functions bindings.
+
+####### Functions with only in arguments.
+
+The simpler case. All the arguments of the function are used by the user to give data. Example:
+
+* [g_date_get_sunday_week_in_year](https://developer.gnome.org/glib/unstable/glib-Date-and-Time-Functions.html#g-date-get-sunday-week-of-year)
+
+Is implemented like this in OCaml:
+
+```OCaml
+(* mli signature *)
+val date_get_sunday_weeks_in_year:
+  Unsigned.uint16 -> Unsigned.uint8
+(* ml implementation *)
+let date_get_sunday_weeks_in_year =
+  foreign "g_date_get_sunday_weeks_in_year" (uint16_t @-> returning (uint8_t))
+```
+
+Now this kind of function can return `GError` like:
+
+* [g_dir_make_tmp](https://developer.gnome.org/glib/unstable/glib-File-Utilities.html#g-dir-make-tmp)
+
+OCaml : 
+
+```OCaml
+let dir_make_tmp tmpl =
+  let dir_make_tmp_raw =
+    foreign "g_dir_make_tmp" (string_opt@-> ptr (ptr_opt Error.t_typ) @-> returning (string_opt))
+  in
+  let err_ptr_ptr = allocate (ptr_opt Error.t_typ) None in
+  let value = dir_make_tmp_raw tmpl err_ptr_ptr in
+  match (!@ err_ptr_ptr) with
+  | None -> Ok value
+  | Some _ -> let err_ptr = !@ err_ptr_ptr in
+    let _ = Gc.finalise (function | Some e -> Error.free e | None -> () ) err_ptr in
+    Error (err_ptr)
+```
+
+####### Functions with out arguments.
+
+Out arguments are arguments used to get data from a function like:
+
+* [g_date_time_get_ymd](https://developer.gnome.org/glib/stable/glib-GDateTime.html#g-date-time-get-ymd)
+
+in OCaml:
+
+```OCaml
+(* mli signature *)
+val get_ymd :
+  t structure ptr -> (int32 * int32 * int32)
+(* ml *)
+let get_ymd self =
+  let year_ptr = allocate int32_t Int32.zero in
+  let month_ptr = allocate int32_t Int32.zero in
+  let day_ptr = allocate int32_t Int32.zero in
+  let get_ymd_raw =
+    foreign "g_date_time_get_ymd" (ptr t_typ @-> ptr (int32_t) @-> ptr (int32_t) @-> ptr (int32_t) @-> returning void)
+  in
+  let ret = get_ymd_raw self year_ptr month_ptr day_ptr in
+  let year = !@ year_ptr in
+  let month = !@ month_ptr in
+  let day = !@ day_ptr in
+  (year, month, day)
+```
+
+Now some of those functions, can throw `GError` too like:
+
+* [g_filename_from_uri](https://developer.gnome.org/glib/stable/glib-URI-Functions.html#g-filename-from-uri)
+
+```OCaml
+(* mli signature *)
+val filename_from_uri :
+  string -> (string option * string option, Error.t structure ptr option) result
+
+(* ml *)
+let filename_from_uri uri =
+  let hostname_ptr = allocate string_opt None in
+  let err_ptr_ptr = allocate (ptr_opt Error.t_typ) None in
+  let filename_from_uri_raw =
+    foreign "g_filename_from_uri" (string @-> ptr (string_opt) @-> ptr (ptr_opt Error.t_typ) @-> returning (string_opt))
+  in
+  let ret = filename_from_uri_raw uri hostname_ptr err_ptr_ptr in
+  let get_ret_value () =
+    let hostname = !@ hostname_ptr in
+    (ret, hostname)
+  in
+  match (!@ err_ptr_ptr) with
+  | None -> Ok (get_ret_value ())
+  | Some _ -> let err_ptr = !@ err_ptr_ptr in
+    let _ = Gc.finalise (function | Some e -> Error.free e | None -> () ) err_ptr in
+    Error (err_ptr)
+```
+
+####### Functions with in/out arguments.
+
+To be implemented.
+
+####### Patterns.
+* It will remain some patterns:
+  - functions that return bool with out arguments should not return in OCaml the tuple (boolean value, out_arg1, out_arg2). A rule must be created to filter and transform the return value to `out_arg1 type option`.
+* When there are some buffer with name str, str_len, the Loader should generate instruction to construct an OCaml string with this.
