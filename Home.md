@@ -43,9 +43,9 @@ generate the related Ctypes bindings automatically.
   * object
 
 
-#### Builder Code rules
+### Builder Code rules
 
-##### Constants
+#### Constants
 
 There are 2 kinds of constants described by a `GIConstantInfo` (`Constant_info` module):
   * the ones that are directly in the main namespace.
@@ -55,15 +55,15 @@ There are 2 kinds of constants described by a `GIConstantInfo` (`Constant_info` 
  files. They can be used with `GLib.Core.a_constant` for example.
  The seconds will be generated in the files of the object or of the interface.
 
-##### Structures And Unions
+#### Structures And Unions
   * For each a module is created in a mli file and a ml file.
   * For a C name `MyStructName`, the OCaml type is named `My_struct_name.t`
   * For a C name `MyStructName`, the Ctypes typ is named `My_struct_name.t_typ`
   * the fields are named `f_field_name` (in order to avoid conflict with OCaml keywords).
 
-##### Enumerations
+#### Enumerations
 
-###### Previous implementation
+##### Previous implementation
 All the code related to the enum bindings where in the Core modules.
 
 * Simple Enumerations
@@ -157,7 +157,7 @@ All the code related to the enum bindings where in the Core modules.
 		     uint32_t
   ```
 
-###### New implementation
+##### New implementation
 In order to avoid cyclic dependencies at compile time, the idea is to create a module for each enums. For a C enum named `DayOfWeek`, a pair of files called *Day_of_week.mli* and *Day_of_week.ml* are created for example.
 
 * Simple Enumerations
@@ -251,9 +251,9 @@ In order to avoid cyclic dependencies at compile time, the idea is to create a m
 		     uint32_t
   ```
 
-##### Functions.
+### Functions.
 
-Functions are describe by `GObject_introspection.Function_info` and `GObject_introspection.Callable_info`. The Loader differenciate the main module functions and the methods. The main module functions are implemeneted as `Namespace.Core.my_function` while the methods which are related to a **container** (ie: a structure, an object ...) are
+Functions are described by `GObject_introspection.Function_info` and `GObject_introspection.Callable_info`. The Loader differenciate the main module functions and the methods. The main module functions are implemeneted as `Namespace.Core.my_function` while the methods which are related to a **container** (ie: a structure, an object ...) are
 implemented as `Namespace.My_container.my_method`. Here is two examples:
 
 * [g_date_get_sunday_week_in_year](https://developer.gnome.org/glib/unstable/glib-Date-and-Time-Functions.html#g-date-get-sunday-week-of-year): will be implemented as `GLib.Core.get_sunday_week_of_year`
@@ -261,9 +261,9 @@ implemented as `Namespace.My_container.my_method`. Here is two examples:
 
 The former are generally represented as `Base_info.Function` when the `Loader` iterate throught the toplevel `Base_info`. The later are found with the `get_method` and `get_n_methods` of entity like `Structure_info` or `Object_info`. The way the bindings are generated for each is the same, it is just when they are created that is different.
 
-###### Implementing functions bindings.
+#### Implementing functions bindings.
 
-####### Functions with only in arguments.
+##### Functions with only in arguments.
 
 The simpler case. All the arguments of the function are used by the user to give data. Example:
 
@@ -300,7 +300,7 @@ let dir_make_tmp tmpl =
     Error (err_ptr)
 ```
 
-####### Functions with out arguments.
+##### Functions with out arguments.
 
 Out arguments are arguments used to get data from a function like:
 
@@ -355,11 +355,11 @@ let filename_from_uri uri =
     Error (err_ptr)
 ```
 
-####### Functions with in/out arguments.
+##### Functions with in/out arguments.
 
 To be implemented.
 
-####### Patterns.
-* It will remain some patterns:
+##### Patterns.
+* it will remain some patterns:
   - functions that return bool with out arguments should not return in OCaml the tuple (boolean value, out_arg1, out_arg2). A rule must be created to filter and transform the return value to `out_arg1 type option`.
 * When there are some buffer with name str, str_len, the Loader should generate instruction to construct an OCaml string with this.
