@@ -259,7 +259,7 @@ implemented as `Namespace.My_container.my_method`. Here is two examples:
 * [g_date_get_sunday_week_in_year](https://developer.gnome.org/glib/unstable/glib-Date-and-Time-Functions.html#g-date-get-sunday-week-of-year): will be implemented as `GLib.Core.get_sunday_week_of_year`
 * [g_checksum_get_string](https://developer.gnome.org/glib/stable/glib-Data-Checksums.html#g-checksum-get-string): will be implemented as `GLib.Checksum.get_string`.
 
-The former are generally represented as `Base_info.Function` when the `Loader` iterate throught the toplevel `Base_info`. The later are found with the `get_method` and `get_n_methods` of entity like `Structure_info` or `Object_info`. The way the bindings are generated for each is the same, it is just when they are created that is different.
+The former are generally represented as `Base_info.Function` when the `Loader` iterate throught the toplevel `Base_info`. The later are found with the `get_method` and `get_n_methods` of entity like `Structure_info` or `Object_info`. The way the bindings are generated for each is the same, it is just where they are created that is different.
 
 #### Implementing functions bindings.
 
@@ -360,6 +360,7 @@ let filename_from_uri uri =
 To be implemented.
 
 ##### Patterns.
+
 * it will remain some patterns:
   - functions that return bool with out arguments should not return in OCaml the tuple (boolean value, out_arg1, out_arg2). A rule must be created to filter and transform the return value to `out_arg1 type option`.
 * When there are some buffer with name str, str_len, the Loader should generate instruction to construct an OCaml string with this.
