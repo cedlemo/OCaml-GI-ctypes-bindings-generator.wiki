@@ -24,26 +24,28 @@ It generates the GLib bindings in `samples/GLib/lib`
 
 ### Loader Implementation
 The idea is to iterate through all the toplevel baseinfo of the namespace and
-generate the related Ctypes bindings automatically. The loader use the `Bindings_builder`
-module which relies on the `Bind_*` modules (Bind_structure for example).
+generate the related Ctypes bindings automatically.
 
 ### Loader Progress
 
 #### Builders Started
 
-  * Module constants
+  * Constants
   * Structures
   * Unions
   * Enumerations
   * Flags (enumerations but handled as list).
+  * Functions
 
 #### Builders Next
 
-  * Module functions
+  * interface
+  * object
+
 
 #### Builder Code rules
 
-##### Module constants
+##### Constants
 
 There are 2 kinds of constants described by a `GIConstantInfo` (`Constant_info` module):
   * the ones that are directly in the main namespace.
@@ -248,3 +250,13 @@ In order to avoid cyclic dependencies at compile time, the idea is to create a m
 		     ~write:letters_list_to_value
 		     uint32_t
   ```
+
+##### Functions.
+
+Functions are describe by `GObject_introspection.Function_info` and `GObject_introspection.Callable_info`. The Loader differenciate the main module functions and the methods. The main module functions are implemeneted as `Namespace.Core.my_function` while the methods which are related to a **container** (ie: a structure, an object ...) are
+implemented as `Namespace.My_container.my_method`. Here is two examples:
+
+* [g_date_get_sunday_week_in_year](https://developer.gnome.org/glib/unstable/glib-Date-and-Time-Functions.html#g-date-get-sunday-week-of-year): will be implemented as `GLib.Core.get_sunday_week_of_year`
+* [g_checksum_get_string](https://developer.gnome.org/glib/stable/glib-Data-Checksums.html#g-checksum-get-string): will be implemented as `GLib.Checksum.get_string`.
+
+The former are generally represented as 
