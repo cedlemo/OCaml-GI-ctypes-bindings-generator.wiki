@@ -261,9 +261,7 @@ implemented as `Namespace.My_container.my_method`. Here is two examples:
 
 The former are generally represented as `Base_info.Function` when the `Loader` iterate throught the toplevel `Base_info`. The later are found with the `get_method` and `get_n_methods` of entity like `Structure_info` or `Object_info`. The way the bindings are generated for each is the same, it is just where they are created that is different.
 
-#### Implementing functions bindings.
-
-##### Functions with only in arguments.
+#### Functions with only in arguments.
 
 The simpler case. All the arguments of the function are used by the user to give data. Example:
 
@@ -300,7 +298,7 @@ let dir_make_tmp tmpl =
     Error (err_ptr)
 ```
 
-##### Functions with out arguments.
+#### Functions with out arguments.
 
 Out arguments are arguments used to get data from a function like:
 
@@ -355,11 +353,11 @@ let filename_from_uri uri =
     Error (err_ptr)
 ```
 
-##### Functions with in/out arguments.
+#### Functions with in/out arguments.
 
 To be implemented.
 
-##### Patterns.
+#### Patterns.
 
 * it will remain some patterns:
   - functions that return bool with out arguments should not return in OCaml the tuple (boolean value, out_arg1, out_arg2). A rule must be created to filter and transform the return value to `out_arg1 type option`.
