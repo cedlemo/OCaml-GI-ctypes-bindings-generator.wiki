@@ -1,48 +1,7 @@
 ## OCaml-GI-ctypes-bindings-generator
 
 The Loader module is used to load a namespace and generate automatically most
-of the Ctypes bindings. Here is the `samples/gi_builder_glib.ml` code in the `OCaml-gobject-introspection` library :
-
-```ocaml
-module GI = GObject_introspection
-
-let print_infos loader =
-  let namespace = GI.Loader.get_namespace loader in
-  let version = GI.Loader.get_version loader in
-  print_endline (">> " ^ namespace);
-  print_endline ("\t - version :" ^ version)
-
-let () =
-  match GI.Loader.load "GLib" () with
-  | None -> print_endline "Please check the namespace, something is wrong"
-  | Some loader -> print_infos loader;
-    let loader = GI.Loader.set_build_path loader "samples" in
-    GI.Loader.parse loader ()
-```
-
-It generates the GLib bindings in `samples/GLib/lib`
-
-### Loader Implementation
-The idea is to iterate through all the toplevel baseinfo of the namespace and
-generate the related Ctypes bindings automatically.
-
-### Loader Progress
-
-#### Builders Started
-
-  * Constants
-  * Structures
-  * Unions
-  * Enumerations
-  * Flags (enumerations but handled as list).
-  * Functions
-
-#### Builders Next
-
-  * interface
-  * object
-
-
+of the Ctypes bindings. 
 ### Builder Code rules
 
 #### Constants
